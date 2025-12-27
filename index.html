@@ -3,28 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <title>Amigo X 2 😈</title>
+
 <style>
 body {
   margin: 0;
   background: black;
   color: hotpink;
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
   height: 100vh;
   font-family: Arial, sans-serif;
+  overflow: hidden;
 }
 
-#msg {
-  font-size: 2.8em;
+#mensagem {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 4em;
   text-align: center;
-  padding: 20px;
+  padding: 30px;
+  transition: transform 0.5s ease;
+}
+
+#contador {
+  font-size: 1.4em;
+  padding-bottom: 20px;
+  opacity: 0.8;
+}
+
+/* efeitos finais */
+.piscar {
+  animation: piscar 0.6s infinite;
+}
+
+.zoom {
+  animation: zoom 1.2s infinite;
+}
+
+@keyframes piscar {
+  0% { background: black; }
+  50% { background: #330018; }
+  100% { background: black; }
+}
+
+@keyframes zoom {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+  100% { transform: scale(1); }
 }
 </style>
 </head>
+
 <body>
 
-<div id="msg">⏳ Preparando surpresa...</div>
+<div id="mensagem">⏳ Preparando surpresa...</div>
+<div id="contador"></div>
 
 <script>
 const mensagens = [
@@ -33,38 +70,73 @@ const mensagens = [
   "🍻 Gosta de beber",
   "🚜 Gosta do agro",
   "🛠️ Não sabe operar ferramentas",
-  "😈 ...",
-  "💖 Você é minha amiga, você é muito legal, só tem um problema… tem o CÚ de matagal 🌵🍑"
+  "😈 ..."
 ];
 
-const msg = document.getElementById("msg");
+const fraseFinalCompleta =
+  "💖 VOCÊ É MINHA AMIGA, VOCÊ É MUITO LEGAL<br><br>🌵🍑 TEM O CÚ DE MATAGAL";
 
-// Contagem regressiva
-let contador = 10;
-msg.innerHTML = `⏳ Começando em ${contador}`;
+const fraseFinalPalavras = [
+  "💖 Você","é","minha","amiga,","você","é","muito","legal,",
+  "só","tem","um","problema…","🌵🍑","TEM","O","CÚ","DE","MATAGAL"
+];
 
-const intervalo = setInterval(() => {
-  contador--;
-  msg.innerHTML = `⏳ Começando em ${contador}`;
-  if (contador === 0) {
-    clearInterval(intervalo);
-    msg.innerHTML = "👉 Toque na tela para começar";
-    document.body.addEventListener("click", iniciarMensagens, { once: true });
-  }
-}, 1000);
+const mensagemEl = document.getElementById("mensagem");
+const contadorEl = document.getElementById("contador");
+
+let index = 0;
+let tempo = 10;
+
+setTimeout(iniciarMensagens, 1000);
 
 function iniciarMensagens() {
-  let i = 0;
-  let tempo = 10000;
+  mostrarMensagem();
+  const intervalo = setInterval(() => {
+    tempo--;
+    contadorEl.innerHTML = `⏱️ Próxima em ${tempo}s`;
 
-  setTimeout(function mostrar() {
-    msg.innerHTML = mensagens[i];
-    i++;
-    tempo += 10000;
-    if (i < mensagens.length) {
-      setTimeout(mostrar, tempo);
+    if (tempo === 0) {
+      index++;
+      if (index < mensagens.length) {
+        mostrarMensagem();
+        tempo = 10;
+      } else {
+        clearInterval(intervalo);
+        iniciarFraseFinal();
+      }
     }
-  }, tempo);
+  }, 1000);
+}
+
+function mostrarMensagem() {
+  mensagemEl.innerHTML = mensagens[index];
+}
+
+function iniciarFraseFinal() {
+  contadorEl.innerHTML = "";
+  mensagemEl.innerHTML = "";
+  let i = 0;
+
+  const intervaloPalavras = setInterval(() => {
+    mensagemEl.innerHTML += fraseFinalPalavras[i] + " ";
+    i++;
+
+    if (navigator.vibrate) navigator.vibrate(80);
+
+    if (i >= fraseFinalPalavras.length) {
+      clearInterval(intervaloPalavras);
+
+      setTimeout(() => {
+        // efeito final INSANO
+        mensagemEl.innerHTML = fraseFinalCompleta;
+        mensagemEl.style.fontSize = "4.8em";
+        mensagemEl.classList.add("zoom");
+        document.body.classList.add("piscar");
+
+        if (navigator.vibrate) navigator.vibrate([300,100,300,100,600]);
+      }, 2000);
+    }
+  }, 700);
 }
 </script>
 
